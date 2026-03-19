@@ -1,0 +1,13 @@
+FROM golang:1.24-alpine
+
+WORKDIR /app
+
+RUN apk add --no-cache bash git curl
+# v1.61.7 is the last stable version fully compatible with Go 1.24.x
+RUN go install github.com/air-verse/air@v1.61.7
+
+# Copy everything from the root context (includes go.work, pkg, proto, services)
+COPY . .
+
+# Air will run from the working_dir specified in docker-compose
+CMD ["air", "-c", ".air.toml"]

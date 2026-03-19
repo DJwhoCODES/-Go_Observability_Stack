@@ -1,0 +1,29 @@
+services:
+  user-service:
+    build:
+      context: ../../
+      dockerfile: deployments/docker/Dockerfile.dev
+    container_name: user-service
+    volumes:
+      - ../../:/app
+    # Critical: Tells Go to look at /app for the go.work file
+    working_dir: /app/user-service
+    ports:
+      - "50051:50051"
+    env_file:
+      - ../../user-service/.env
+
+  gateway:
+    build:
+      context: ../../
+      dockerfile: deployments/docker/Dockerfile.dev
+    container_name: gateway
+    volumes:
+      - ../../:/app
+    working_dir: /app/gateway
+    ports:
+      - "8080:8080"
+    env_file:
+      - ../../gateway/.env
+    depends_on:
+      - user-service
